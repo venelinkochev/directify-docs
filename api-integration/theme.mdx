@@ -1,17 +1,17 @@
 ---
 title: "Theme"
 icon: "palette"
-description: "Read and change a directory's design through the Directify API - template, colors, fonts, hero, homepage sections, footer, images and labels, with a screenshot endpoint to check the result."
+description: "Read and change a directory's design through the Directify API - template, colors, fonts, hero, homepage sections, menu and page layout, footer, images and labels, with a screenshot endpoint to check the result."
 ---
 
 ## Theme
 
-The theme endpoints expose everything the **Theme Editor** controls as one JSON document: the template and base theme, brand colors, fonts, dark mode, the hero (text, background media, colors), buttons, homepage sections, the footer, brand images, the per-template settings, the editable front-end labels, the submitter panel and the raw DaisyUI CSS variables. A write goes through the same save path as the editor's **Save** button and is live at once.
+The theme endpoints expose everything the **Theme Editor** controls as one JSON document: the template and base theme, brand colors, fonts, dark mode, the hero (text, background media, colors), buttons, homepage sections, the menu and page layout, the footer, brand images, the per-template settings, the editable front-end labels, the submitter panel and the raw DaisyUI CSS variables. A write goes through the same save path as the editor's **Save** button and is live at once.
 
 This is what lets an AI assistant restyle a directory: the [MCP server](/ai-tools/mcp-server) exposes these endpoints as the `get_theme`, `update_theme` and `preview_theme` tools, and the [CLI](/ai-tools/cli) as `directify theme`.
 
 <Tip>
-Always **read the theme first**. The response carries an `options` block with the valid values for the directory's template — templates, themes, fonts, palettes, section keys, template settings, labels, CSS variables and languages — so you only send keys the template renders. A key the template doesn't support returns a `422` naming the templates that do.
+Always **read the theme first**. The response carries an `options` block with the valid values for the directory's template — templates, themes, fonts, palettes, section keys, regions, template settings, labels, CSS variables and languages — so you only send keys the template renders. A key the template doesn't support returns a `422` naming the templates that do.
 </Tip>
 
 ### Get Theme
@@ -56,7 +56,7 @@ GET /api/directories/{directory_id}/theme
       "category_count": 8,
       "map": false,
       "map_placement": "above_listings",
-      "sections": [{ "key": "browse_categories", "enabled": true }, { "key": "featured", "enabled": true }, { "key": "cta", "enabled": false }],
+      "sections": [{ "key": "browse_categories", "enabled": true }, { "key": "featured", "enabled": true, "background": "soft", "spacing": "spacious", "title_align": "center" }, { "key": "cta", "enabled": false }],
       "section_spacing": null,
       "categories": []
     },
@@ -79,6 +79,15 @@ GET /api/directories/{directory_id}/theme
       "blog_cover_image": null,
       "footer_logo": null
     },
+    "regions": {
+      "nav": [
+        { "key": "browse", "type": "block", "label": "Browse", "shown": true, "locked": false, "url": null, "new_tab": false, "children": [] },
+        { "key": "custom-about", "type": "link", "label": "About", "shown": true, "locked": false, "url": "/about", "new_tab": false, "children": [{ "label": "Team", "url": "/team", "new_tab": false }] },
+        { "key": "blog", "type": "block", "label": "Blog", "shown": false, "locked": false, "url": null, "new_tab": false, "children": [] }
+      ],
+      "footer": ["…"],
+      "listing-main": ["…"]
+    },
     "template_settings": { "show_featured_filter": true, "hero_city_search": false, "nav_separator": "none", "…": "…" },
     "labels": { "directory": { "submit_listing_button_label": "Add yours", "business_login_label": null, "…": null }, "project": { "…": null } },
     "submitter_panel": { "dark_mode": true, "accent_color": null, "custom_links": [], "labels": {} },
@@ -91,7 +100,13 @@ GET /api/directories/{directory_id}/theme
       "themes": ["light", "dark", "cupcake", "…"],
       "fonts": ["Poppins", "Inter", "…"],
       "palettes": [{ "key": "ocean", "label": "Ocean", "primary": "#075985", "secondary": "…", "accent": "…" }, "…"],
-      "sections": [{ "key": "browse_categories", "label": "Browse by Cuisine", "description": "…", "default": true }, "…"],
+      "sections": [{ "key": "browse_categories", "label": "Browse by Cuisine", "description": "…", "default": true, "style": ["background", "spacing", "title_align"] }, "…"],
+      "section_styles": { "background": ["plain", "soft", "strong", "tint"], "spacing": ["none", "compact", "default", "spacious"], "title_align": ["start", "center"] },
+      "regions": {
+        "nav": { "label": "Header menu", "items": true, "blocks": [{ "key": "browse", "label": "Browse", "conditional": null, "locked": false }, "…"] },
+        "footer-bottom": { "label": "Footer bottom bar", "items": true, "blocks": [{ "key": "badge", "label": "Made with Directify badge", "conditional": "On plans that show the badge", "locked": true }, "…"] },
+        "…": "…"
+      },
       "template_settings": { "hero_city_search": { "type": "bool", "templates": ["restaurant"], "description": "…" }, "nav_separator": { "type": "enum", "values": ["none", "dot", "pipe"], "…": "…" } },
       "labels": { "directory": { "submit_listing_button_label": "Submit listing button label", "…": "…" } },
       "submitter_labels": { "nav_dashboard": { "label": "Dashboard menu item", "default": "Dashboard" }, "…": "…" },
@@ -133,7 +148,14 @@ A **partial update**: send only the groups and keys you want to change. Everythi
     "media": { "type": "slideshow", "slideshow_interval": 8, "slides": ["https://…/1.jpg", "https://…/2.jpg"] }
   },
   "buttons": { "background": "#f97316", "text": "#ffffff" },
-  "homepage": { "category_count": 12, "sections": [{ "key": "cta", "enabled": false }] },
+  "homepage": { "category_count": 12, "sections": [{ "key": "featured", "enabled": true, "background": "soft", "title_align": "center" }, { "key": "cta", "enabled": false }] },
+  "regions": {
+    "nav": [
+      { "type": "link", "label": "About", "url": "/about" },
+      { "type": "block", "key": "browse" },
+      { "type": "block", "key": "blog", "shown": false }
+    ]
+  },
   "footer": { "enabled": true, "copyright_text": "© 2026 Austin Coffee", "colors": { "background": "#111111" } },
   "media": { "logo_url": "https://example.com/logo.png", "favicon_url": null },
   "template_settings": { "hero_city_search": true, "nav_separator": "dot" },
@@ -154,7 +176,8 @@ A **partial update**: send only the groups and keys you want to change. Everythi
 | `dark_mode` | `auto` (not on templates with their own scheme) and the `theme` used in dark mode. |
 | `hero` | `title`, `subtitle`, `show_category_search`, `cover_image_opacity` (10–100), `layout` (`height`, `height_mobile`, `background_*` on modern; `logo_size`, `logo_size_mobile`, `logo_classes`), `colors` (keys as in the GET), `media` (only where `options.hero_media_supported`; `slides` are image URLs and replace all slides; `video.url` takes YouTube, Vimeo or a direct file link), `collage` (weddings only, `image_1` … `image_4` URLs). |
 | `buttons` | `background`, `text`, `hover`, `border`, `border_hover`. |
-| `homepage` | `content` (rich content above the footer), `top_categories`, `category_count` (4, 8, 12, 16), `map`, `map_placement`, `sections` (ordered `{key, enabled}` list, keys from `options.sections`), `section_spacing` (marketplace), `categories` (modern: curated `{id, enabled}` sections). |
+| `homepage` | `content` (rich content above the footer), `top_categories`, `category_count` (4, 8, 12, 16), `map`, `map_placement`, `sections` (ordered `{key, enabled}` list, keys from `options.sections`; a row can also carry `background`, `spacing` and `title_align` where `options.sections[].style` lists them, with the values in `options.section_styles`; `null` clears one), `section_spacing` (marketplace), `categories` (modern: curated `{id, enabled}` sections). |
+| `regions` | The menu and page layout, see [Menu and page layout](#menu-and-page-layout). |
 | `footer` | The flags, `copyright_text`, `colors` and `sections` (custom link columns; the list replaces all columns). |
 | `media` | `logo_url`, `favicon_url`, `cover_image_url`, `blog_cover_image_url`, `footer_logo_url`. Directify downloads the image (PNG, JPG, WebP, GIF, SVG or ICO, up to 10 MB) and stores a copy; `null` removes it. |
 | `template_settings` | The per-template toggles and selects. Keys and types are in `options.template_settings`. |
@@ -163,11 +186,36 @@ A **partial update**: send only the groups and keys you want to change. Everythi
 | `custom_css_vars` | DaisyUI variables from `options.custom_css_vars`, merged over the saved ones; `null` removes one. Brand colors follow `--color-primary` etc. |
 | `translations` | Keyed by **extra** language code: `hero.title`, `hero.subtitle`, `homepage.content`, `labels.{group}.{key}`. `null` removes a translation. The default language's text goes at the top level. |
 
-**Errors:** `422` with a message per field. Messages list the valid choices (templates, themes, fonts, section keys, template settings, CSS variables), so a wrong value can be corrected from the error alone. `?locale` is rejected on writes — use `translations`.
+**Errors:** `422` with a message per field. Messages list the valid choices (templates, themes, fonts, section keys, regions, template settings, CSS variables), so a wrong value can be corrected from the error alone. `?locale` is rejected on writes — use `translations`.
 
 <Warning>
 A `template` switch changes which design row the directory renders. Colors and hero settings are stored per template, so the new template shows its own saved values (or its defaults) until you set them.
 </Warning>
+
+### Menu and page layout
+
+`regions` is what the Theme Editor's **Menu & page layout** panel edits: the order of the menu links, the footer columns and the parts of a listing page, which of them are hidden, and the links you add yourself.
+
+Each template has its own regions; `options.regions` lists them with their blocks. The possible regions are `nav` (header menu), `footer` (footer columns), `footer-bottom` (the bar under the footer), `listing-main`, `listing-details`, `listing-sidebar` and `listing-below` (the listing page).
+
+A region is a list of rows, first to last:
+
+| Key | Notes |
+|---|---|
+| `type` | `block` for a part the template draws, `link` for a link of your own. Required. |
+| `key` | The block's key from `options.regions.{region}.blocks`. For a link, the key it was given (`custom-…`); leave it out to add a new link. |
+| `shown` | Blocks only. `false` hides the block. A `locked` block (the Made with Directify badge) can be moved but not hidden. |
+| `label`, `url`, `new_tab` | Links only. `url` is a path (`/about`), a full `http(s)` address, `mailto:`, `tel:` or `#`. |
+| `children` | Menu links only (`nav`): a dropdown of up to 12 `{label, url, new_tab}` links. Use `url: "#"` on the parent when it only opens the dropdown. |
+
+To change a region, send **its full list of rows** in the order you want. Other regions are left alone.
+
+- Links can only be added where `options.regions.{region}.items` is `true` (the menu and the footer bottom bar).
+- A block you leave out stays shown, in its usual place after the block before it.
+- Some blocks only appear when there is something to show (`conditional` says when), for example the blog link when there are published articles. Custom pages placed in the menu and your footer link columns appear as blocks of their own (`page-12`, `links-0`).
+- Sending a region's rows in the template's own order, with every block shown and no links, resets it.
+
+A region the template doesn't have, a link in a region that takes none, or a dropdown outside the menu returns a `422` that says what the template accepts.
 
 ### Preview (screenshot)
 

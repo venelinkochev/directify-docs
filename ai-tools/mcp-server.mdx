@@ -228,12 +228,12 @@ The MCP server exposes tools for every major part of your directory:
 | **Articles** | list, get, create, update, delete, toggle published |
 | **Custom Pages** | list, get, create, update, delete, toggle published |
 | **Redirects** | list, get, create, update, delete URL redirects |
-| **Theme** | `get_theme` reads the whole design plus the valid options for the template; `update_theme` changes template, colors, fonts, hero, homepage sections, footer, images, labels and CSS vars; `preview_theme` screenshots a page so the assistant can see the result |
+| **Theme** | `get_theme` reads the whole design plus the valid options for the template; `update_theme` changes template, colors, fonts, hero, homepage sections, the menu and page layout, footer, images, labels and CSS vars; `preview_theme` screenshots a page so the assistant can see the result |
 | **Translations** | read any record in one of the directory's languages, write translations with any create or update |
 
 ### Restyling a directory
 
-The theme tools cover everything the [Theme Editor](/design/customize-design) controls. The assistant calls `get_theme` first — its `options` block lists the valid templates, themes, fonts, palettes, section keys and per-template settings — then `update_theme` with only the keys to change, and `preview_theme` to look at the page at phone, tablet or desktop width. Brand images are set from URLs, and multilingual directories take `translations` for the hero texts and labels. See the [Theme API](/api-integration/theme) for every key.
+The theme tools cover everything the [Theme Editor](/design/customize-design) controls. The assistant calls `get_theme` first — its `options` block lists the valid templates, themes, fonts, palettes, section keys, regions and per-template settings — then `update_theme` with only the keys to change, and `preview_theme` to look at the page at phone, tablet or desktop width. It can also reorder or hide the menu links, footer columns and listing page parts, and add menu links of your own. Brand images are set from URLs, and multilingual directories take `translations` for the hero texts and labels. See the [Theme API](/api-integration/theme) for every key.
 
 ### Multilingual directories
 
