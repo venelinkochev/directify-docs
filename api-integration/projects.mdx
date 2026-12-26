@@ -75,6 +75,11 @@ GET /api/directories/{directory_id}/projects
       "is_featured": false,
       "is_no_follow": false,
       "is_claimed": false,
+      "submitter": {
+        "id": 45,
+        "name": "Vera Visitor",
+        "email": "visitor@example.com"
+      },
       "votes": 42,
       "seo_title": "React.js - A JavaScript Library for Building User Interfaces",
       "seo_description": "React makes it painless to create interactive UIs.",
@@ -107,6 +112,10 @@ GET /api/directories/{directory_id}/projects
 
 <Note>
 On multilingual directories each listing also includes `source_locale` (the language its own text is written in, `null` for the default language) and a `translations` object, e.g. `"translations": {"es": {"name": "Café de Joe", "slug": "cafe-de-joe"}}`. See [Languages & Translations](/api-integration/languages).
+</Note>
+
+<Note>
+**Submitter:** every listing response (list, get, create, update and bulk create) includes a `submitter` object with the `id`, `name` and `email` of the account the listing belongs to: the person who submitted it through the public form or claimed it. For listings added from the dashboard, an import or the API it is the directory owner (or the team member who added it). `submitter` is read-only and cannot be set through the API. It is separate from the listing's `email` field, which is the listing's own contact email, not the submitter's.
 </Note>
 
 ### Get Single Listing
@@ -175,6 +184,11 @@ GET /api/directories/{directory_id}/projects/{project_id}
     "is_featured": false,
     "is_no_follow": false,
     "is_claimed": false,
+    "submitter": {
+      "id": 45,
+      "name": "Vera Visitor",
+      "email": "visitor@example.com"
+    },
     "votes": 42,
     "seo_title": "React.js - A JavaScript Library for Building User Interfaces",
     "seo_description": "React makes it painless to create interactive UIs.",
@@ -358,6 +372,11 @@ POST /api/directories/{directory_id}/projects
     "is_featured": false,
     "is_no_follow": false,
     "is_claimed": false,
+    "submitter": {
+      "id": 7,
+      "name": "Olga Owner",
+      "email": "owner@example.com"
+    },
     "votes": 0,
     "seo_title": "Example Tool - Best Developer Tool",
     "seo_description": "The leading tool for developers worldwide.",
@@ -488,6 +507,7 @@ When a `url` is provided, the API uses it for duplicate detection. If a listing 
       "tags": [
         { "id": 1, "title": "Tag 1", "slug": "tag-1" }
       ],
+      "submitter": { "id": 7, "name": "Olga Owner", "email": "owner@example.com" },
       "created_at": "2024-01-15T10:30:00.000000Z",
       "updated_at": "2024-01-15T10:30:00.000000Z"
     },
@@ -501,6 +521,7 @@ When a `url` is provided, the API uses it for duplicate detection. If a listing 
       "categories": [
         { "id": 3, "title": "Category C", "parent_title": null }
       ],
+      "submitter": { "id": 7, "name": "Olga Owner", "email": "owner@example.com" },
       "created_at": "2024-01-15T10:30:00.000000Z",
       "updated_at": "2024-01-15T10:30:00.000000Z"
     }
@@ -642,6 +663,11 @@ Pass `ends_at: null` to remove an expiry date and make a listing permanent again
     "is_featured": true,
     "is_no_follow": false,
     "is_claimed": false,
+    "submitter": {
+      "id": 7,
+      "name": "Olga Owner",
+      "email": "owner@example.com"
+    },
     "votes": 42,
     "seo_title": "Updated Example Tool - Now Even Better",
     "seo_description": "The updated leading tool for developers.",

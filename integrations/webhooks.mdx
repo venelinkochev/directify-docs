@@ -84,6 +84,109 @@ The following events are available:
 | `category.translated` | Category Translated |
 | `article.translated` | Article Translated |
 | `tag.translated` | Tag Translated |
+| `claim.created` | Claim Request Submitted |
+| `claim.approved` | Claim Approved |
+| `claim.rejected` | Claim Rejected |
+
+## Listing Submitter
+
+Listing events carry a `submitter` object: the account the listing belongs to, that is the person who submitted it through the public form or claimed it. For listings added from the dashboard, an import or the API it is the directory owner (or the team member who added it). It is not the listing's own `email` field, which is the listing's contact email.
+
+`submitter` sits in a different place in each event:
+
+| Event | Where `submitter` is |
+|-------|----------------------|
+| `project.created` | At the top level of the payload: `submitter`, next to `listing_url`, `categories`, `tags`, `custom_fields` and `seo` |
+| `project.updated` | Inside `data`: `data.submitter`, next to `data.listing_url` and `data.categories` |
+| `project.deleted` | Not sent. The payload has no `submitter` object, only `data.user_id` |
+
+`project.created` (top level), trimmed to the fields that matter here:
+
+```json
+{
+  "event": "project.created",
+  "id": 123,
+  "model": "Project",
+  "data": {
+    "id": 123,
+    "name": "Corner Bakery",
+    "email": "hello@cornerbakery.example"
+  },
+  "submitter": {
+    "id": 45,
+    "name": "Vera Visitor",
+    "email": "visitor@example.com"
+  }
+}
+```
+
+`project.updated` (inside `data`), trimmed the same way:
+
+```json
+{
+  "event": "project.updated",
+  "id": 123,
+  "model": "Project",
+  "data": {
+    "id": 123,
+    "name": "Corner Bakery",
+    "email": "hello@cornerbakery.example",
+    "submitter": {
+      "id": 45,
+      "name": "Vera Visitor",
+      "email": "visitor@example.com"
+    }
+  }
+}
+```
+
+## Claim Events
+
+The `claim.*` events follow a listing claim. Select them under **Settings → Webhooks** as **Claim Request Submitted**, **Claim Approved** and **Claim Rejected**. They are signed and delivered like every other event, with the same `X-Directify-Signature` and `X-Directify-Event` headers.
+
+| Event | Sent when |
+|-------|-----------|
+| `claim.created` | A visitor sent a claim request for a listing. `data.status` is `pending`. When the directory charges for claims, this is sent when the request is submitted, before payment |
+| `claim.approved` | The request was approved: by you, by a paid claim once it is paid, or automatically when the claim came from a claim invitation email. After approval the listing belongs to the claimant, so `listing.submitter` is the claimant |
+| `claim.rejected` | You rejected the request |
+
+A listing you assign to someone directly sends `claim.approved` only, with no `claim.created` before it.
+
+The payload is the same for all three; only `event` and `data.status` differ:
+
+```json
+{
+  "id": 42,
+  "model": "Claim",
+  "directory_id": 1,
+  "event": "claim.created",
+  "data": {
+    "id": 42,
+    "status": "pending",
+    "name": "Bea Baker",
+    "email": "bea@example.com",
+    "proof": "I own the bakery.",
+    "via_invite": false,
+    "created_at": "2026-12-26T14:20:00.000000Z",
+    "updated_at": "2026-12-26T14:20:00.000000Z"
+  },
+  "listing": {
+    "id": 9,
+    "name": "Corner Bakery",
+    "slug": "corner-bakery",
+    "public_url": "https://example.com/listings/corner-bakery",
+    "submitter": { "id": 7, "name": "Olga Owner", "email": "owner@example.com" }
+  },
+  "timestamp": 1798294800
+}
+```
+
+- `id`, `model`: the claim's ID and `Claim`.
+- `data.status`: `pending`, `approved` or `rejected`.
+- `data.name`, `data.email`: the claimant's name and email.
+- `data.proof`: what the claimant wrote as proof. It is a short system note instead when the claim came from an invitation email and the claimant wrote nothing, and when you assigned the listing directly.
+- `data.via_invite`: `true` when the claim came from a claim invitation email.
+- `listing`: the listing being claimed, with its public URL and its `submitter` (the account the listing belongs to at that moment).
 
 ## Translation Events
 
@@ -120,5 +223,5 @@ See [Languages & Translations](/api-integration/languages) for the fields each r
 
 - Always verify the signature of incoming webhook requests
 - Implement idempotency to handle duplicate webhook deliveries
-- Respond quickly to webhook requests (within 5 seconds)
+- Respond quickly to webhook requests (within 10 seconds)
 - Implement proper error handling for webhook processing

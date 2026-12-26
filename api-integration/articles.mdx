@@ -41,6 +41,13 @@ GET /api/directories/{directory_id}/articles
       "thumbnail_alt_text": "React tutorial screenshot",
       "categories": ["tutorial", "react", "frontend"],
       "blog_buster_article_id": null,
+      "author": {
+        "id": 3,
+        "name": "Ada Writer",
+        "bio": "Writes about React and frontend.",
+        "url": "https://ada.example.com",
+        "avatar_url": null
+      },
       "seo": {
         "id": 1,
         "title": "Getting Started with React - Complete Tutorial",
@@ -93,6 +100,10 @@ GET /api/directories/{directory_id}/articles
 }
 ```
 
+<Note>
+**Author:** every article response (list, get, create, update, toggle and by category) includes `author`: an object with the author's `id`, `name`, `bio`, `url` and `avatar_url`, or `null` when the article has no author. Set it with `author_id` or `author` when you [create](#create-article) or [update](#update-article) an article. There is no endpoint that lists authors; take author IDs from article responses.
+</Note>
+
 ### Get Single Article
 
 Retrieve a specific article by ID.
@@ -123,6 +134,13 @@ GET /api/directories/{directory_id}/articles/{article_id}
     "thumbnail_alt_text": "React tutorial screenshot",
     "categories": ["tutorial", "react", "frontend"],
     "blog_buster_article_id": null,
+    "author": {
+      "id": 3,
+      "name": "Ada Writer",
+      "bio": "Writes about React and frontend.",
+      "url": "https://ada.example.com",
+      "avatar_url": null
+    },
     "seo": {
       "id": 1,
       "title": "Getting Started with React - Complete Tutorial",
@@ -222,6 +240,7 @@ POST /api/directories/{directory_id}/articles
   "thumbnail_url": "https://example.com/images/advanced-react.jpg",
   "thumbnail_alt_text": "Advanced React patterns illustration",
   "categories": ["advanced", "react", "patterns"],
+  "author": "Ada Writer",
   "seo": {
     "title": "Advanced React Patterns - Complete Guide",
     "description": "Master advanced React patterns including render props, higher-order components, and custom hooks.",
@@ -247,6 +266,8 @@ POST /api/directories/{directory_id}/articles
 - `thumbnail_url` (string, optional): URL to the article thumbnail image (max 255 characters)
 - `thumbnail_alt_text` (string, optional): Alt text for the thumbnail image (max 255 characters)
 - `categories` (array, optional): Array of category strings for organizing articles
+- `author_id` (integer or null, optional): ID of one of this directory's authors. An ID from another directory returns a 422 with an error on `author_id`. When both `author_id` and `author` are sent, `author_id` wins
+- `author` (string or null, optional): Author name (max 255 characters). It is matched against the directory's authors without regard to letter case; if no author has that name, one is created
 - `seo` (object, optional): SEO metadata object with the following optional fields:
   - `title` (string, optional): SEO title (max 255 characters)
   - `description` (string, optional): Meta description (max 500 characters)
@@ -280,6 +301,13 @@ POST /api/directories/{directory_id}/articles
     "thumbnail_alt_text": "Advanced React patterns illustration",
     "categories": ["advanced", "react", "patterns"],
     "blog_buster_article_id": null,
+    "author": {
+      "id": 3,
+      "name": "Ada Writer",
+      "bio": "Writes about React and frontend.",
+      "url": "https://ada.example.com",
+      "avatar_url": null
+    },
     "seo": {
       "id": 2,
       "title": "Advanced React Patterns - Complete Guide",
@@ -338,6 +366,7 @@ PUT /api/directories/{directory_id}/articles/{article_id}
   "markdown": "# Updated: Advanced React Patterns\n\nUpdated content with new information...",
   "active": true,
   "categories": ["updated", "react", "patterns", "tutorial"],
+  "author_id": 3,
   "seo": {
     "title": "Updated: Advanced React Patterns - Complete Guide 2024",
     "description": "Master advanced React patterns with the latest updates and best practices for 2024.",
@@ -356,6 +385,8 @@ PUT /api/directories/{directory_id}/articles/{article_id}
 - `thumbnail_url` (string, optional): URL to the article thumbnail image (max 255 characters)
 - `thumbnail_alt_text` (string, optional): Alt text for the thumbnail image (max 255 characters)
 - `categories` (array, optional): Array of category strings for organizing articles
+- `author_id` (integer or null, optional): ID of one of this directory's authors. An ID from another directory returns a 422 with an error on `author_id`. When both `author_id` and `author` are sent, `author_id` wins. Send `null` to remove the author
+- `author` (string or null, optional): Author name (max 255 characters). It is matched against the directory's authors without regard to letter case; if no author has that name, one is created. Send an empty value to remove the author. Omit both `author_id` and `author` to leave the author unchanged
 - `seo` (object, optional): SEO metadata object with the following optional fields:
   - `title` (string, optional): SEO title (max 255 characters)
   - `description` (string, optional): Meta description (max 500 characters)
@@ -389,6 +420,13 @@ PUT /api/directories/{directory_id}/articles/{article_id}
     "thumbnail_alt_text": "Advanced React patterns illustration",
     "categories": ["updated", "react", "patterns", "tutorial"],
     "blog_buster_article_id": null,
+    "author": {
+      "id": 3,
+      "name": "Ada Writer",
+      "bio": "Writes about React and frontend.",
+      "url": "https://ada.example.com",
+      "avatar_url": null
+    },
     "seo": {
       "id": 2,
       "title": "Updated: Advanced React Patterns - Complete Guide 2024",
@@ -455,6 +493,13 @@ PATCH /api/directories/{directory_id}/articles/{article_id}/toggle
     "thumbnail_alt_text": "Advanced React patterns illustration",
     "categories": ["updated", "react", "patterns", "tutorial"],
     "blog_buster_article_id": null,
+    "author": {
+      "id": 3,
+      "name": "Ada Writer",
+      "bio": "Writes about React and frontend.",
+      "url": "https://ada.example.com",
+      "avatar_url": null
+    },
     "seo": {
       "id": 2,
       "title": "Updated: Advanced React Patterns - Complete Guide 2024",
@@ -526,6 +571,13 @@ GET /api/directories/{directory_id}/articles/category/{category}
       "thumbnail_alt_text": "React tutorial screenshot",
       "categories": ["tutorial", "react", "frontend"],
       "blog_buster_article_id": null,
+      "author": {
+        "id": 3,
+        "name": "Ada Writer",
+        "bio": "Writes about React and frontend.",
+        "url": "https://ada.example.com",
+        "avatar_url": null
+      },
       "seo": {
         "id": 1,
         "title": "Getting Started with React - Complete Tutorial",
@@ -622,6 +674,13 @@ DELETE /api/directories/{directory_id}/articles/{article_id}
 - Articles support multiple categories as an array of strings
 - Categories can be used for filtering and organization
 - Category filtering endpoint available for easy content discovery
+
+### Authors
+- Set an article's author with `author_id` (the ID of one of the directory's authors) or `author` (a name)
+- A name is matched against the directory's authors without regard to letter case; if no author has that name, one is created
+- When both are sent, `author_id` wins. An `author_id` from another directory returns a 422
+- On update, `author_id: null` (or an empty `author`) removes the author; omitting both leaves it unchanged
+- Responses include `author` (`id`, `name`, `bio`, `url`, `avatar_url`), or `null`. There is no endpoint that lists authors
 
 ### BlogBuster Integration
 - Support for `blog_buster_article_id` field for external article management
