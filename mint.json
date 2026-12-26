@@ -166,6 +166,7 @@
         "api-integration/directories",
         "api-integration/languages",
         "api-integration/projects",
+        "api-integration/claims",
         "api-integration/categories",
         "api-integration/tags",
         "api-integration/organizers",

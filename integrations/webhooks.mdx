@@ -152,6 +152,8 @@ The `claim.*` events follow a listing claim. Select them under **Settings → We
 
 A listing you assign to someone directly sends `claim.approved` only, with no `claim.created` before it.
 
+To act on a claim from your own system, use the [Claims API](/api-integration/claims): it lists claims and approves or rejects them.
+
 The payload is the same for all three; only `event` and `data.status` differ:
 
 ```json

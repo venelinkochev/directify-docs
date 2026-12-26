@@ -1,0 +1,165 @@
+---
+title: "Claims"
+icon: "hand"
+description: "List the claims on your directory's listings and approve or reject them through the Directify API."
+---
+
+## Claims
+
+A claim is a visitor's request to take over a listing in your directory. These endpoints list a directory's claims, return a single claim, and approve or reject a pending one. Approving and rejecting do exactly what the **Approve** and **Reject** buttons in the dashboard do.
+
+A claim has one of three statuses: `pending` (waiting for a decision), `approved` or `rejected`.
+
+To be told about a claim the moment it arrives or is decided, subscribe to the [claim webhooks](/integrations/webhooks#claim-events).
+
+### List Claims
+
+```http
+GET /api/directories/{directory_id}/claims
+```
+
+Returns 100 claims per page, oldest first (ordered by ID).
+
+**Parameters:**
+- `directory_id` (integer, required): The ID of the directory
+- `status` (string, optional): Only claims with this status (`pending`, `approved` or `rejected`)
+- `project_id` (integer, optional): Only the claims on this listing (the listing's ID)
+- `per_page` (integer, optional): Claims per page, a whole number from 1 to 500 (default: 100)
+- `page` (integer, optional): Page number (default: 1)
+
+The filters combine. The pending claims on one listing:
+
+```http
+GET /api/directories/{directory_id}/claims?status=pending&project_id=9
+```
+
+**Response:**
+
+```json
+{
+  "data": [
+    {
+      "id": 42,
+      "status": "pending",
+      "name": "Bea Baker",
+      "email": "bea@example.com",
+      "proof": "I own the bakery.",
+      "via_invite": false,
+      "admin_notes": null,
+      "created_at": "2026-12-26T14:20:00.000000Z",
+      "updated_at": "2026-12-26T14:20:00.000000Z",
+      "listing": {
+        "id": 9,
+        "name": "Corner Bakery",
+        "slug": "corner-bakery",
+        "public_url": "https://example.com/listings/corner-bakery",
+        "submitter": { "id": 7, "name": "Olga Owner", "email": "owner@example.com" }
+      }
+    }
+  ],
+  "links": {
+    "first": "https://directify.app/api/directories/1/claims?page=1",
+    "last": "https://directify.app/api/directories/1/claims?page=1",
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "current_page": 1,
+    "from": 1,
+    "last_page": 1,
+    "per_page": 100,
+    "to": 1,
+    "total": 1
+  }
+}
+```
+
+- `status`: `pending`, `approved` or `rejected`.
+- `name`, `email`: the claimant's name and email.
+- `proof`: what the claimant wrote. It is a short system note instead when the claim came from an invitation email and the claimant wrote nothing, and when the owner assigned the listing directly.
+- `via_invite`: `true` for claims that came from a claim invitation email.
+- `admin_notes`: the owner's internal note, usually `null`.
+- `listing`: the listing being claimed, with its public URL. `listing.submitter` is the account the listing belongs to at that moment.
+
+### Get Single Claim
+
+```http
+GET /api/directories/{directory_id}/claims/{claim_id}
+```
+
+**Response:**
+
+```json
+{
+  "data": {
+    "id": 42,
+    "status": "pending",
+    "name": "Bea Baker",
+    "email": "bea@example.com",
+    "proof": "I own the bakery.",
+    "via_invite": false,
+    "admin_notes": null,
+    "created_at": "2026-12-26T14:20:00.000000Z",
+    "updated_at": "2026-12-26T14:20:00.000000Z",
+    "listing": {
+      "id": 9,
+      "name": "Corner Bakery",
+      "slug": "corner-bakery",
+      "public_url": "https://example.com/listings/corner-bakery",
+      "submitter": { "id": 7, "name": "Olga Owner", "email": "owner@example.com" }
+    }
+  }
+}
+```
+
+### Approve Claim
+
+```http
+POST /api/directories/{directory_id}/claims/{claim_id}/approve
+```
+
+No request body. Approving does exactly what the **Approve** button in the dashboard does:
+
+- the claimant becomes the listing's owner (an account is created for them if they have none);
+- the claimant receives the approval email with their login details, unless the "claim approved" notification is turned off in the directory's settings (in that case a claimant who had no account yet still receives an email with their login details, and a claimant who already had an account receives nothing);
+- the `claim.approved` webhook is sent.
+
+**Response:** the claim under `data`, in the same shape as [Get Single Claim](#get-single-claim).
+
+<Warning>
+An approval cannot be undone through the API.
+</Warning>
+
+### Reject Claim
+
+```http
+POST /api/directories/{directory_id}/claims/{claim_id}/reject
+```
+
+No request body. Rejecting does exactly what the **Reject** button in the dashboard does: the claimant receives the rejection email and the `claim.rejected` webhook is sent. The listing does not change.
+
+**Response:** the claim under `data`, in the same shape as [Get Single Claim](#get-single-claim).
+
+<Warning>
+A rejection cannot be undone through the API.
+</Warning>
+
+### Deciding a Claim Twice
+
+Only a `pending` claim can be decided.
+
+- **The same decision again** (approve on an approved claim, reject on a rejected one) returns `200` with the claim unchanged and sends no second email. A retried call is therefore safe.
+- **The opposite decision** on a decided claim returns `409` and changes nothing. `status` is the status the claim already has, `approved` or `rejected`:
+
+```json
+{
+  "message": "This claim is already approved. Only pending claims can be approved or rejected through the API.",
+  "status": "approved"
+}
+```
+
+## Notes
+
+- **Access:** reading claims (list and get) works for every [role](/directories/team) that can use the API, viewers included. Approving and rejecting need edit access: owners, managers and editors. A viewer gets `403`.
+- A claim that is not in this directory returns `404`.
+- Neither decision can be undone through the API.

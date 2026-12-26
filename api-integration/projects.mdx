@@ -19,6 +19,8 @@ GET /api/directories/{directory_id}/projects
 **Parameters:**
 - `directory_id` (integer, required): The ID of the directory
 - `page` (integer, optional): Page number for pagination (default: 1)
+- `per_page` (integer, optional): Listings per page, a whole number from 1 to 500 (default: 100). See [Page size](#page-size)
+- `updated_since` (string, optional): Only listings whose `updated_at` is at or after this moment. An ISO 8601 date and time, with or without a UTC offset, e.g. `2026-12-26T14:20:00Z`. See [Fetching only what changed](#fetching-only-what-changed)
 - `locale` (string, optional): A language code of the directory (e.g. `es`). Returns text fields in that language. See [Languages & Translations](/api-integration/languages)
 
 **Response:**
@@ -117,6 +119,39 @@ On multilingual directories each listing also includes `source_locale` (the lang
 <Note>
 **Submitter:** every listing response (list, get, create, update and bulk create) includes a `submitter` object with the `id`, `name` and `email` of the account the listing belongs to: the person who submitted it through the public form or claimed it. For listings added from the dashboard, an import or the API it is the directory owner (or the team member who added it). `submitter` is read-only and cannot be set through the API. It is separate from the listing's `email` field, which is the listing's own contact email, not the submitter's.
 </Note>
+
+#### Page size
+
+The list returns 100 listings per page. Pass `per_page`, a whole number from 1 to 500, to change that. `meta.per_page` reflects the value and `links.next` keeps it, so you can follow `links.next` until it is `null`.
+
+A page of 500 listings is a large response: around 3 MB for listings with a few kilobytes of text and 14 custom fields.
+
+A `per_page` outside 1 to 500, or one that is not a whole number, returns `422`:
+
+```json
+{
+  "message": "per_page must be a whole number between 1 and 500.",
+  "errors": {
+    "per_page": ["per_page must be a whole number between 1 and 500."]
+  }
+}
+```
+
+#### Fetching only what changed
+
+To keep another system in step with a directory, pass `updated_since` instead of reading every listing. It returns only the listings whose `updated_at` is at or after that moment:
+
+```http
+GET /api/directories/{directory_id}/projects?updated_since=2026-12-26T14:20:00Z&per_page=500
+```
+
+- `updated_since` takes any ISO 8601 date and time, with or without a UTC offset. In a URL, write the `+` of an offset as `%2B`.
+- The comparison is inclusive: passing a listing's own `updated_at` returns that listing again. For a sync, store the time your run started and pass it as `updated_since` on the next run.
+- The order stays by ID. `updated_since` combines with `per_page` and `page`, and `links.next` keeps it.
+- A listing's `updated_at` moves when its own fields change, when one of its custom field values changes, when a claim on it is approved, and when its categories, tags or organizers change through the API. An API update that changes nothing does not move it.
+- A listing's `updated_at` does not move when only its SEO fields change (`seo_title`, `seo_description`, `og_image`, `schema`, `head_html`) or when only its translations change. A sync that relies on `updated_since` will not see those two kinds of change.
+- Deleted listings are not reported. Subscribe to the `project.deleted` [webhook](/integrations/webhooks) to hear about those.
+- A value that is not a date returns `422` with this error on `updated_since`: `updated_since must be a date and time, for example 2026-12-26T14:20:00Z.`
 
 ### Get Single Listing
 
