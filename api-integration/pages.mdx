@@ -10,7 +10,7 @@ In Directify, **custom pages** are standalone pages that appear in your director
 
 ### List Pages
 
-Retrieve all custom pages for a directory, ordered by sort order.
+Retrieve the custom pages of a directory with pagination. They come in menu order (`order`), then by ID.
 
 ```http
 GET /api/directories/{directory_id}/pages
@@ -18,6 +18,8 @@ GET /api/directories/{directory_id}/pages
 
 **Parameters:**
 - `directory_id` (integer, required): The ID of the directory
+- `page` (integer, optional): Page number for pagination (default: 1)
+- `per_page` (integer, optional): Custom pages per request, a whole number from 1 to 500 (default: 100). See [Pagination](#pagination)
 - `locale` (string, optional): A language code of the directory (e.g. `es`). Returns text fields in that language. See [Languages & Translations](/api-integration/languages)
 
 **Response:**
@@ -47,10 +49,44 @@ GET /api/directories/{directory_id}/pages
       "updated_at": "2024-01-15T10:30:00.000000Z"
     }
   ],
-  "links": { ... },
-  "meta": { ... }
+  "links": {
+    "first": "https://your-directify-domain.com/api/directories/1/pages?page=1",
+    "last": "https://your-directify-domain.com/api/directories/1/pages?page=3",
+    "prev": null,
+    "next": "https://your-directify-domain.com/api/directories/1/pages?page=2"
+  },
+  "meta": {
+    "current_page": 1,
+    "from": 1,
+    "last_page": 3,
+    "per_page": 100,
+    "to": 100,
+    "total": 240
+  }
 }
 ```
+
+#### Pagination
+
+The list returns 100 custom pages per request, so a directory with more than 100 needs more than one request. `meta.total` is the number of custom pages in the directory and `meta.last_page` is the number of requests it takes to read them all. Ask for `page=2`, `page=3` and so on until you reach `meta.last_page`:
+
+```http
+GET /api/directories/{directory_id}/pages?page=2
+```
+
+In the example above the directory has 240 custom pages, so reading all of them takes three requests: `page=1`, `page=2` and `page=3`.
+
+Pass `per_page`, a whole number from 1 to 500, to change how many custom pages come back per request:
+
+```http
+GET /api/directories/{directory_id}/pages?per_page=500
+```
+
+Every custom page comes with its full `markdown`, so a high `per_page` is a large response.
+
+The order is menu order (`order`) first, then ID. Custom pages with the same `order` come by ID, so the sequence is the same on every request.
+
+A `per_page` outside 1 to 500, or one that is not a whole number, returns `422` with this message: `per_page must be a whole number between 1 and 500.`
 
 ### Get Single Page
 
