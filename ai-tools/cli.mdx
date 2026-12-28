@@ -82,6 +82,11 @@ directify theme get
 directify theme set --palette ocean --font Inter --hero-title "Best coffee in Austin"
 directify theme set --template restaurant --set template_settings.hero_city_search=true
 directify theme preview --page home --width 375 --out home.png
+
+# Custom CSS (needs CLI 1.11.0 or later)
+directify custom-css list
+directify custom-css create --name "Listing card layout" --placement listings --css-file cards.css
+directify custom-css update 7 --css-file cards.css     # replaces the entry's whole CSS
 ```
 
 Every command supports `--help`, and most accept `-d, --directory <id>` to target a specific directory (overriding the default) and `--json` for machine-readable output.
@@ -107,6 +112,7 @@ The CLI mirrors the API one-to-one. If a command errors with a validation messag
 | `articles` | `list`, `get`, `create`, `update`, `delete`, `toggle` |
 | `pages` | `list`, `get`, `create`, `update`, `delete`, `toggle` |
 | `theme` | `get`, `options`, `set`, `preview` |
+| `custom-css` | `list`, `get`, `create`, `update`, `delete` |
 
 Run `directify --help` (or `directify <group> --help`) to see every command and option.
 

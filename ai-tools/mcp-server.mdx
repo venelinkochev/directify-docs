@@ -230,11 +230,14 @@ The MCP server exposes tools for every major part of your directory:
 | **Custom Pages** | list (100 per call, up to 500 with `per_page`; `page` for the rest), get, create, update, delete, toggle published |
 | **Redirects** | list, get, create, update, delete URL redirects |
 | **Theme** | `get_theme` reads the whole design plus the valid options for the template; `update_theme` changes template, colors, fonts, hero, homepage sections, the menu and page layout, footer, images, labels and CSS vars; `preview_theme` screenshots a page so the assistant can see the result |
+| **Custom CSS** | `list_custom_css`, `get_custom_css`, `create_custom_css`, `update_custom_css` and `delete_custom_css` manage CSS rules (selectors, media queries, `::before`) for what the theme has no setting for |
 | **Translations** | read any record in one of the directory's languages, write translations with any create or update |
 
 ### Restyling a directory
 
 The theme tools cover everything the [Theme Editor](/design/customize-design) controls. The assistant calls `get_theme` first — its `options` block lists the valid templates, themes, fonts, palettes, section keys, regions and per-template settings — then `update_theme` with only the keys to change, and `preview_theme` to look at the page at phone, tablet or desktop width. It can also reorder or hide the menu links, footer columns and listing page parts, and add menu links of your own. Brand images are set from URLs, and multilingual directories take `translations` for the hero texts and labels. See the [Theme API](/api-integration/theme) for every key.
+
+For layout or styling rules the theme has no setting for, the assistant can write [custom CSS](/api-integration/custom-css): it reads the entries that are already there, updates one or creates a new one, and looks at the page with `preview_theme`. This covers CSS only (JavaScript and HTML stay in the dashboard) and needs the directory's owner or a manager on the Professional plan or higher. The local npm package has these tools from version 1.12.0.
 
 ### Multilingual directories
 

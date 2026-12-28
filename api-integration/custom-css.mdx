@@ -1,0 +1,199 @@
+---
+title: "Custom CSS"
+icon: "code"
+description: "Read and change a directory's custom CSS through the Directify API: list, create, update and delete the CSS of its Custom Codes entries."
+---
+
+## Custom CSS
+
+Custom CSS is for layout and styling rules the [theme](/api-integration/theme) has no setting for: selectors, media queries, `::before` and so on. These endpoints work on the same entries you see under **Settings → Custom Codes** in the panel. A directory can have several entries, each with its own name and placement.
+
+An entry has these fields:
+
+- `id` - the entry's ID.
+- `name` - the name shown in the panel.
+- `placement` - the pages the CSS applies to, see [Placements](#placements).
+- `css` - the entry's CSS, or `null` when it has none.
+- `other_sections` - the names of the parts of the entry that hold JavaScript or HTML added in the panel, see [CSS Only](#css-only). An empty list when there are none.
+- `created_at`, `updated_at` - when the entry was created and last changed.
+
+### Placements
+
+| Placement | Pages |
+|---|---|
+| `all` | Every page (the default) |
+| `home` | The homepage |
+| `listings` | Listing pages |
+| `blog` | The blog index |
+| `articles` | Single article pages |
+| `custom_pages` | Custom pages |
+| `categories` | Category pages |
+| `submit` | The submit listing page |
+
+### List Custom CSS
+
+```http
+GET /api/directories/{directory_id}/custom-codes
+```
+
+Returns all entries, oldest first. The list is not paginated.
+
+**Parameters:**
+- `directory_id` (integer, required): The ID of the directory
+
+**Response:**
+
+```json
+{
+  "data": [
+    {
+      "id": 7,
+      "name": "Listing card layout",
+      "placement": "listings",
+      "css": ".listing-card { border-radius: 1rem; }",
+      "other_sections": [],
+      "created_at": "2026-12-28T10:30:00.000000Z",
+      "updated_at": "2026-12-28T10:30:00.000000Z"
+    },
+    {
+      "id": 9,
+      "name": "Chat widget",
+      "placement": "all",
+      "css": null,
+      "other_sections": ["js_body"],
+      "created_at": "2026-12-28T11:00:00.000000Z",
+      "updated_at": "2026-12-28T11:00:00.000000Z"
+    }
+  ]
+}
+```
+
+### Get Single Entry
+
+```http
+GET /api/directories/{directory_id}/custom-codes/{entry_id}
+```
+
+**Response:**
+
+```json
+{
+  "data": {
+    "id": 7,
+    "name": "Listing card layout",
+    "placement": "listings",
+    "css": ".listing-card { border-radius: 1rem; }",
+    "other_sections": [],
+    "created_at": "2026-12-28T10:30:00.000000Z",
+    "updated_at": "2026-12-28T10:30:00.000000Z"
+  }
+}
+```
+
+### Create Custom CSS
+
+```http
+POST /api/directories/{directory_id}/custom-codes
+```
+
+**Request Body:**
+
+```json
+{
+  "name": "Listing card layout",
+  "css": ".listing-card { border-radius: 1rem; }",
+  "placement": "listings"
+}
+```
+
+**Request Body Fields:**
+- `name` (string, required): The name shown in the panel (max 255 characters)
+- `css` (string, required): Plain CSS without `<style>` tags (max 100,000 characters)
+- `placement` (string, optional): One of the [placements](#placements) (default: `all`)
+
+**Response:** the created entry under `data`, status `201`.
+
+### Update Custom CSS
+
+```http
+PUT /api/directories/{directory_id}/custom-codes/{entry_id}
+```
+
+Send only the fields you want to change: any of `name`, `css` and `placement`.
+
+```json
+{
+  "css": ".listing-card { border-radius: 1rem; }\n@media (max-width: 640px) { .listing-card { padding: 0.5rem; } }"
+}
+```
+
+**Response:** the updated entry under `data`.
+
+<Warning>
+`css` replaces the entry's whole CSS. To add a rule, read the entry first and send its current CSS together with the new rule.
+</Warning>
+
+### Delete Custom CSS
+
+```http
+DELETE /api/directories/{directory_id}/custom-codes/{entry_id}
+```
+
+**Response:**
+
+```json
+{
+  "message": "Custom code deleted successfully"
+}
+```
+
+## CSS Only
+
+The API never reads or writes JavaScript or HTML. A Custom Codes entry can also hold those, added in the panel; `other_sections` tells you which parts are filled in, without their content: `hero`, `after_content`, `sidebar`, `footer`, `js_head`, `js_body` or `body_open`.
+
+An entry with `other_sections`:
+
+- can have its `name` and `css` changed through the API;
+- can't have its `placement` changed and can't be deleted through the API. Both return `422`, because they would also move or remove the JavaScript or HTML. Do that in the panel, under **Settings → Custom Codes**.
+
+`css` is plain CSS. A value that contains `<style>` tags returns `422`.
+
+## Example: add a rule to an entry
+
+```bash
+# 1. Find the entry
+curl -s https://directify.app/api/directories/42/custom-codes \
+  -H "Authorization: Bearer $DIRECTIFY_TOKEN" -H "Accept: application/json" | jq '.data[] | {id, name, placement, other_sections}'
+
+# 2. Save its current CSS and add your rule to the file
+curl -s https://directify.app/api/directories/42/custom-codes/7 \
+  -H "Authorization: Bearer $DIRECTIFY_TOKEN" -H "Accept: application/json" | jq -r '.data.css // ""' > custom.css
+echo '@media (max-width: 640px) { .listing-card { padding: 0.5rem; } }' >> custom.css
+
+# 3. Send the whole file back
+jq -n --rawfile css custom.css '{css: $css}' | curl -s -X PUT https://directify.app/api/directories/42/custom-codes/7 \
+  -H "Authorization: Bearer $DIRECTIFY_TOKEN" -H "Accept: application/json" -H "Content-Type: application/json" \
+  -d @-
+```
+
+When there is no entry to add to, create one:
+
+```bash
+curl -s -X POST https://directify.app/api/directories/42/custom-codes \
+  -H "Authorization: Bearer $DIRECTIFY_TOKEN" -H "Accept: application/json" -H "Content-Type: application/json" \
+  -d '{"name":"Listing card layout","placement":"listings","css":".listing-card { border-radius: 1rem; }"}'
+```
+
+Delete an entry:
+
+```bash
+curl -s -X DELETE https://directify.app/api/directories/42/custom-codes/7 \
+  -H "Authorization: Bearer $DIRECTIFY_TOKEN" -H "Accept: application/json"
+```
+
+## Notes
+
+- **Access:** all of these endpoints, reading included, work only for the directory's owner and [managers](/directories/team), on a plan with both API access and custom code (Professional and up). Otherwise they return `403`.
+- Changes are live at once. Use the [theme preview](/api-integration/theme#preview-screenshot) to look at the result.
+- Before you add a new entry, check whether an existing one fits: a few entries with clear names are easier to keep track of than many small ones.
+- To change colors, corner radius and other theme variables, use `custom_css_vars` in the [Theme API](/api-integration/theme) instead.

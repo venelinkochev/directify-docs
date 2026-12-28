@@ -183,7 +183,7 @@ A **partial update**: send only the groups and keys you want to change. Everythi
 | `template_settings` | The per-template toggles and selects. Keys and types are in `options.template_settings`. |
 | `labels` | Editable front-end strings by group and key (`options.labels`). `null` resets a label to its default. |
 | `submitter_panel` | `dark_mode`, `accent_color` (hex), `custom_links` (`{label, url, new_tab}` list), `labels` (keys from `options.submitter_labels`). |
-| `custom_css_vars` | DaisyUI variables from `options.custom_css_vars`, merged over the saved ones; `null` removes one. Brand colors follow `--color-primary` etc. |
+| `custom_css_vars` | DaisyUI variables from `options.custom_css_vars`, merged over the saved ones; `null` removes one. Brand colors follow `--color-primary` etc. Values are plain CSS values (no braces, semicolons or `url()`); CSS rules go in [Custom CSS](/api-integration/custom-css). |
 | `translations` | Keyed by **extra** language code: `hero.title`, `hero.subtitle`, `homepage.content`, `labels.{group}.{key}`. `null` removes a translation. The default language's text goes at the top level. |
 
 **Errors:** `422` with a message per field. Messages list the valid choices (templates, themes, fonts, section keys, regions, template settings, CSS variables), so a wrong value can be corrected from the error alone. `?locale` is rejected on writes — use `translations`.

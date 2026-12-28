@@ -175,6 +175,7 @@
         "api-integration/pages",
         "api-integration/redirects",
         "api-integration/theme",
+        "api-integration/custom-css",
         "api-integration/sdk-examples"
       ]
     }
